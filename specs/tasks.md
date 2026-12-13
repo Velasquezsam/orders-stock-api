@@ -1,0 +1,59 @@
+# Tareas por etapa
+
+Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de cada etapa avanzar en el orden indicado. Las referencias FR y AC remiten a las pruebas previstas en la [especificación](spec.md). Cada tarea funcional incluye RED, GREEN, refactorización cuando corresponda y regresión. Marcarla solo con evidencia real.
+
+## Etapa 0 — Documentación
+
+- [x] T-00.01 Revisar enunciado, estructura y especificación previa. Registrar la aprobación del diseño.
+- [x] T-00.02 Preparar los seis documentos y comprobar cobertura de FR, AC y RN.
+
+## Etapa 1 — Entorno
+
+- [ ] T-01.01 Proteger secretos y archivos locales con reglas de exclusión. Verificar que se ignora `.env` y se conserva `.env.example` con marcadores.
+- [ ] T-01.02 Validar versiones en Python 3.12 y preparar dependencias reproducibles. Comprobar instalación en entorno limpio.
+- [ ] T-01.03 Preparar Dockerfile y Compose para API y PostgreSQL con volumen y comprobación de disponibilidad. Validar configuración y construcción.
+
+## Etapa 2 — Infraestructura
+
+- [ ] T-02.01 Probar configuración, arranque de FastAPI y conexión a PostgreSQL. Aislar la base de pruebas.
+- [ ] T-02.02 Inicializar Alembic y comprobar migraciones desde cero. Incorporar las tablas, claves UUID y restricciones con cada módulo durante las etapas 3 a 5.
+
+## Etapa 3 — Usuarios y autenticación
+
+- [ ] T-03.01 · FR-01 / AC-01 · Probar registro, hash, correo duplicado y rechazo de perfil explícito.
+- [ ] T-03.02 · FR-02 / AC-02 · Probar alta inicial, reinicio sin cambios y conflicto con CUSTOMER.
+- [ ] T-03.03 · FR-03 / AC-03 · Probar formulario OAuth2, JWT válido y errores de credenciales, firma, vencimiento e identidad.
+- [ ] T-03.04 · FR-04 / AC-04 · RN-08 · Probar permisos por rol con dobles. Completar las pruebas HTTP al incorporar cada ruta.
+
+## Etapa 4 — Catálogo
+
+- [ ] T-04.01 · FR-05 / AC-05 y FR-04 / AC-04 · RN-08 · Comprobar creación por ADMIN, rechazo de CUSTOMER, precio, stock y persistencia.
+- [ ] T-04.02 · FR-06 / AC-06 y FR-07 / AC-07 · Probar listado y detalle con stock para ambos roles, token ausente y producto inexistente.
+
+## Etapa 5 — Pedidos y elementos
+
+- [ ] T-05.01 · FR-08 / AC-08 · RN-07 · Crear pedido vacío para el usuario autenticado. Verificar UUID, fecha UTC, estado y total.
+- [ ] T-05.02 · FR-10 / AC-10 · RN-07 · Probar listado y detalle con ADMIN y dos clientes. Verificar aislamiento de pedidos.
+- [ ] T-05.03 · FR-09 / AC-09 · RN-01, RN-07 · Agregar elementos solo a pedidos propios pendientes. Probar cero, negativos, producto repetido, precio conservado y stock intacto.
+- [ ] T-05.04 · FR-13 / AC-13 · RN-06 · Verificar suma decimal exacta con varios productos y cantidades acumuladas.
+
+## Etapa 6 — Confirmación e inventario
+
+- [ ] T-06.01 · FR-11 / AC-11 · RN-02, RN-03, RN-05, RN-07 · Probar pedido vacío, faltantes, repetición, acceso ajeno y confirmación válida.
+- [ ] T-06.02 · FR-12 / AC-12 · RN-03, RN-04 · Compartir una única transacción entre ambos repositorios. Verificar descuento exacto y reversión total ante fallo después de una escritura.
+- [ ] T-06.03 · FR-12 / AC-12 y FR-09 / AC-09 · RN-03, RN-04, RN-05 · Ejecutar en PostgreSQL los tres escenarios concurrentes de la sección 7 de la especificación. Comprobar respuestas y estado persistido.
+
+## Etapa 7 — Verificación integral
+
+- [ ] T-07.01 Ejecutar pruebas unitarias, de aplicación y de integración. Revisar todos los AC y permisos HTTP, incluidos los intentos de ADMIN de operar pedidos y de CUSTOMER de acceder a pedidos ajenos.
+- [ ] T-07.02 Verificar construcción limpia, migraciones, reinicio con datos persistentes y ADMIN único. Revisar archivos e historial en busca de secretos.
+
+## Etapa 8 — Entrega y defensa
+
+- [ ] T-08.01 Completar README con propósito, integrantes, requisitos, ejecución, pruebas, variables, arquitectura, decisiones, autenticación, roles y ADMIN inicial. Conciliar memoria, prompts y resultados.
+- [ ] T-08.02 Ensayar en la laptop del equipo registro, autenticación, catálogo, pedido, confirmación, stock, persistencia y pruebas. Preparar a cada integrante para explicar la solución completa.
+- [ ] T-08.03 Revisar historial y participación del equipo, acceso del docente y entrega de URL GitHub dentro del plazo. Respetar la autorización requerida para commits y pushes.
+
+## Registro de verificación
+
+Para cada tarea funcional añadir una entrada con ID, prueba o comando, fallo RED observado, resultado GREEN y regresión tras refactorización. Vincular el commit cuando exista. Las verificaciones documentales de la etapa 0 están en [memoria](../memory.md). No hay pruebas funcionales ejecutadas.
