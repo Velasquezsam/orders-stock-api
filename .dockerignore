@@ -1,0 +1,23 @@
+# Solo enviar dependencias y código de la API
+**
+!requirements.txt
+!app/
+!app/**
+!alembic.ini
+!alembic/
+!alembic/**
+
+# Excluir también archivos sensibles dentro de app
+**/.env*
+**/*.env
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/secrets/
+**/.aws/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/*.log

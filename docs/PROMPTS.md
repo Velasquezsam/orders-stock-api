@@ -1,0 +1,108 @@
+# Registro de prompts relevantes
+
+## P-001 — Análisis y propuesta inicial
+
+13 de diciembre de 2026 · Codex · Análisis previo a la edición
+
+> Analiza el archivo `proyecto_final.md` y la estructura actual de carpetas del repositorio.
+>
+> Vamos a desarrollar este proyecto paso a paso, siguiendo los requisitos del profesor y aplicando arquitectura hexagonal, SDD y TDD, utilizando FastAPI, SQLModel, PostgreSQL, Docker Compose, OAuth2 y JWT.
+>
+> Como primera tarea:
+>
+> 1. Analiza los requisitos y las reglas de negocio.
+> 2. Verifica que la estructura de carpetas sea adecuada.
+> 3. Define las responsabilidades de cada módulo.
+> 4. Identifica las dependencias necesarias.
+> 5. Prepara los siguientes archivos:
+>    - `AGENTS.md`: instrucciones y convenciones de desarrollo.
+>    - `specs/spec.md`: especificación técnica y criterios de aceptación.
+>    - `specs/plan.md`: planificación técnica.
+>    - `specs/tasks.md`: tareas ordenadas por etapas.
+>    - `memory.md`: estado actual y decisiones del proyecto.
+>    - `docs/PROMPTS.md`: registro de los prompts relevantes.
+>
+> Mantén una arquitectura modular, sencilla y coherente con el enunciado. Evita la sobreingeniería y no agregues funcionalidades que no sean necesarias.
+>
+> Primero presenta tu análisis y propuesta para que pueda revisarlos. No modifiques archivos ni implementes código Python hasta que apruebe el planteamiento.
+
+Se revisaron las 27 secciones y la especificación previa. Se propuso mantener los cuatro módulos y desarrollar por etapas. No se editaron archivos. Aprobación registrada en P-002.
+
+## P-002 — Aprobación y documentación de la etapa 0
+
+13 de diciembre de 2026 · Codex · Edición documental
+
+> Apruebo la arquitectura, las decisiones técnicas y el plan de desarrollo propuesto, incluyendo Alembic.
+>
+> Procede exclusivamente con la etapa 0.
+>
+> Prepara y actualiza los siguientes archivos:
+>
+> - AGENTS.md
+> - specs/spec.md
+> - specs/plan.md
+> - specs/tasks.md
+> - memory.md
+> - docs/PROMPTS.md
+>
+> Conserva la trazabilidad de los requisitos FR-01 a FR-13 y las reglas RN-01 a RN-08.
+>
+> Documenta que la confirmación de pedidos deberá utilizar una única transacción compartida entre los repositorios de pedidos y productos, garantizando atomicidad y consistencia ante operaciones concurrentes.
+>
+> Mantén las convenciones de código en inglés y documentación en español.
+>
+> No implementes código Python, no instales dependencias y no configures Docker todavía.
+>
+> No realices commits ni pushes sin mi autorización.
+>
+> Al finalizar, presenta un resumen de los archivos modificados, las decisiones documentadas y las verificaciones realizadas. Actualiza memory.md y registra este prompt en docs/PROMPTS.md.
+
+Se prepararon los seis documentos indicados. El plan incluye Alembic, transacción compartida y bloqueos. La especificación y las tareas definen los resultados esperados bajo concurrencia. Verificaciones y siguiente paso en [memoria](../memory.md).
+
+## P-003 — Configuración del entorno
+
+13 de diciembre de 2026 · Codex · Etapa 1
+
+> Apruebo los resultados de la etapa 0.
+>
+> Lee AGENTS.md, specs/spec.md, specs/plan.md, specs/tasks.md y memory.md para recuperar el contexto del proyecto.
+>
+> Comienza la etapa 1, siguiendo el orden de las tareas definidas en tasks.md, empezando por T-01.01.
+>
+> Configura primero los archivos de exclusión y la protección de secretos. Después continúa con las dependencias, variables de entorno y configuración de Docker según el plan aprobado.
+>
+> No implementes funcionalidades de negocio ni avances a la etapa 2.
+>
+> Realiza las verificaciones correspondientes, actualiza tasks.md y memory.md, y registra este prompt en docs/PROMPTS.md.
+>
+> No realices commits ni pushes sin mi autorización.
+>
+> Al finalizar, explícame los archivos creados o modificados, su propósito, las verificaciones realizadas y cualquier problema pendiente.
+
+Se actualizaron `.gitignore`, `.dockerignore`, `.env.example`, `requirements.txt`, `Dockerfile` y `docker-compose.yml`. Se validaron exclusiones, dependencias y construcción con secretos temporales. Ver [tareas](../specs/tasks.md) y [memoria](../memory.md). No se inició la etapa 2 ni se hicieron commits o pushes.
+
+## P-004 — Infraestructura con TDD
+
+14 de diciembre de 2026 · Codex · Etapa 2
+
+> Apruebo los resultados de la etapa 1.
+>
+> Implementa exclusivamente la etapa 2, comenzando por T-02.01 y respetando el orden de las tareas aprobadas.
+>
+> Consideraciones:
+>
+> - Aplica TDD desde las primeras pruebas de infraestructura.
+> - Utiliza Docker con Python 3.12 para ejecutar la aplicación y las pruebas.
+> - Configura FastAPI, PostgreSQL, las sesiones de base de datos y Alembic.
+> - Prepara el archivo .env local sin versionar ni mostrar sus secretos.
+> - Verifica el funcionamiento real de los contenedores y la conexión a PostgreSQL.
+> - Comprueba el funcionamiento de TestClient y revisa la advertencia de HTTPX registrada en memory.md.
+> - Utiliza una base de datos de pruebas aislada.
+> - No implementes funcionalidades de negocio ni avances a la etapa 3.
+> - No elimines volúmenes persistentes ni realices commits, merges o pushes sin mi autorización.
+>
+> Actualiza tasks.md, memory.md y docs/PROMPTS.md.
+>
+> Al finalizar, presenta los archivos modificados, las decisiones tomadas, los resultados reales de las pruebas, los comandos de verificación y cualquier problema pendiente.
+
+Se implementaron arranque, configuración, sesiones, pruebas aisladas y migración base. Se verificó TestClient y se mantuvo HTTPX con la advertencia visible. Ver [tareas](../specs/tasks.md) y [memoria](../memory.md).
