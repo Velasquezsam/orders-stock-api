@@ -106,3 +106,33 @@ Se actualizaron `.gitignore`, `.dockerignore`, `.env.example`, `requirements.txt
 > Al finalizar, presenta los archivos modificados, las decisiones tomadas, los resultados reales de las pruebas, los comandos de verificación y cualquier problema pendiente.
 
 Se implementaron arranque, configuración, sesiones, pruebas aisladas y migración base. Se verificó TestClient y se mantuvo HTTPX con la advertencia visible. Ver [tareas](../specs/tasks.md) y [memoria](../memory.md).
+
+## P-005 — Registro, administrador, autenticación y permisos
+
+15 de diciembre de 2026 · Codex · Etapa 3
+
+> Apruebo los resultados de la etapa 2.
+>
+> Implementa exclusivamente la etapa 3, comenzando por T-03.01 y siguiendo el orden de las tareas aprobadas.
+>
+> Completa el registro de clientes, la creación idempotente del ADMIN inicial, la autenticación mediante OAuth2 y JWT y la autorización por perfiles.
+>
+> Consideraciones:
+>
+> - Mantén la arquitectura hexagonal y la separación de responsabilidades.
+> - Aplica TDD a cada funcionalidad. Las pruebas RED deben fallar por el comportamiento esperado y no únicamente por errores de importación o sintaxis.
+> - Utiliza UUID, Argon2 y JWT HS256 según las decisiones aprobadas.
+> - Impide que el registro público permita asignar el perfil ADMIN.
+> - Si el correo del administrador inicial pertenece a un CUSTOMER, no eleves automáticamente sus privilegios.
+> - Verifica tokens inválidos, vencidos y permisos insuficientes.
+> - Genera y revisa las migraciones de Alembic correspondientes.
+> - Ejecuta las pruebas mediante el entorno Docker de pruebas aislado.
+> - No expongas contraseñas, hashes ni secretos en las respuestas HTTP o los registros.
+> - No implementes productos, pedidos ni avances a la etapa 4.
+> - No realices commits, merges ni pushes sin mi autorización.
+>
+> Actualiza tasks.md, memory.md y docs/PROMPTS.md.
+>
+> Al finalizar, presenta los archivos modificados, endpoints implementados, evidencia RED/GREEN, resultados de las pruebas, estado de las migraciones y problemas pendientes.
+
+Se completaron T-03.01 a T-03.04 y la revisión 0002. Los permisos se probaron con dobles y rutas de prueba. Ver [evidencia y corrección de la salida de Pytest](../specs/tasks.md) y [memoria](../memory.md).

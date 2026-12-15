@@ -20,10 +20,10 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 
 ## Etapa 3 — Usuarios y autenticación
 
-- [ ] T-03.01 · FR-01 / AC-01 · Probar registro, hash, correo duplicado y rechazo de perfil explícito.
-- [ ] T-03.02 · FR-02 / AC-02 · Probar alta inicial, reinicio sin cambios y conflicto con CUSTOMER.
-- [ ] T-03.03 · FR-03 / AC-03 · Probar formulario OAuth2, JWT válido y errores de credenciales, firma, vencimiento e identidad.
-- [ ] T-03.04 · FR-04 / AC-04 · RN-08 · Probar permisos por rol con dobles. Completar las pruebas HTTP al incorporar cada ruta.
+- [x] T-03.01 · FR-01 / AC-01 · Probar registro, hash, correo duplicado y rechazo de perfil explícito.
+- [x] T-03.02 · FR-02 / AC-02 · Probar alta inicial, reinicio sin cambios y conflicto con CUSTOMER.
+- [x] T-03.03 · FR-03 / AC-03 · Probar formulario OAuth2, JWT válido y errores de credenciales, firma, vencimiento e identidad.
+- [x] T-03.04 · FR-04 / AC-04 · RN-08 · Probar permisos por rol con dobles. Completar las pruebas HTTP al incorporar cada ruta.
 
 ## Etapa 4 — Catálogo
 
@@ -56,7 +56,7 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 
 ## Registro de verificación
 
-Para cada tarea funcional añadir una entrada con ID, prueba o comando, fallo RED observado, resultado GREEN y regresión tras refactorización. Vincular el commit cuando exista. Las verificaciones documentales de la etapa 0 están en [memoria](../memory.md). No hay pruebas funcionales ejecutadas.
+Para cada tarea funcional añadir una entrada con ID, prueba o comando, fallo RED observado, resultado GREEN y regresión tras refactorización. Vincular el commit cuando exista. Las verificaciones documentales de la etapa 0 están en [memoria](../memory.md). Las verificaciones de cada etapa se detallan a continuación.
 
 ### Etapa 1 — 13 de diciembre de 2026
 
@@ -80,3 +80,27 @@ docker compose exec -T api alembic check
 docker compose -p orders-stock-test -f compose.test.yml run --build --rm tests
 (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/openapi.json).StatusCode
 ```
+
+### Etapa 3 — 15 de diciembre de 2026
+
+Pruebas por archivo con Pytest en el servicio tests de compose.test.yml. El ciclo RED usó respuestas o estados observados antes de implementar cada comportamiento. La falta inicial de una importación de Role durante la implementación de T-03.02 se corrigió y queda fuera de la evidencia RED.
+
+| Tarea | RED | GREEN |
+|---|---|---|
+| T-03.01 · FR-01 | 5 fallos por HTTP 404 en lugar de 201, 409 o 422 | 5 pruebas de registro, UUID v4, Argon2id, correo normalizado único, campos inválidos y rol prohibido |
+| T-03.02 · FR-02 | 2 fallos, faltaba el ADMIN y el conflicto no interrumpía el arranque | 2 pruebas de idempotencia, conservación de hash e identidad y rechazo de ascenso |
+| T-03.03 · FR-03 | 12 fallos, faltaba la ruta de token y la dependencia permitía credenciales inválidas. El caso sin token ya pasaba | 13 pruebas de formulario, credenciales, firma, algoritmo, vencimiento, claims e identidad |
+| T-03.04 · FR-04 · RN-08 | 3 fallos por 200 en lugar de 403, 2 accesos válidos ya pasaban | 5 pruebas iniciales. Tras separar política pura y adaptador, 4 combinaciones de rol y 2 pruebas HTTP con rutas exclusivas de prueba |
+
+En un fallo RED, la introspección de Pytest reprodujo un JWT efímero de prueba. Se separó la petición de la aserción y el comando predeterminado usa `--assert=plain`. Las claves de prueba se generan de nuevo por proceso. Uvicorn omite el registro de acceso y el motor oculta parámetros SQL.
+
+Regresión en Docker con Python 3.12 y PostgreSQL aislado, 29 pruebas aprobadas dos veces. Última ejecución en 2,87 s con una advertencia de Starlette sobre HTTPX. Alembic 0002 en ambos entornos, sin operaciones pendientes. Se revisaron PK UUID, correo único y restricción de rol. Tras reiniciar la API, un ADMIN y autenticación HTTP 200. OpenAPI contiene solo las dos rutas de auth.
+
+```powershell
+docker compose -p orders-stock-test -f compose.test.yml run --build --rm tests
+docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic check
+docker compose exec -T api alembic current
+docker compose exec -T api alembic check
+```
+
+Integrar la política de permisos en los casos de uso y rutas reales de las etapas 4 a 6 al implementarlos.
