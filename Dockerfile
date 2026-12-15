@@ -7,8 +7,8 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt && python -m pip check
 
-# El contexto solo contiene requirements.txt y el código disponible en app/.
+# .dockerignore limita el contexto a dependencias, aplicación y migraciones.
 COPY . .
 USER 10001:10001
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]

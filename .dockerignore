@@ -3,6 +3,9 @@
 !requirements.txt
 !app/
 !app/**
+!alembic.ini
+!alembic/
+!alembic/**
 
 # Excluir también archivos sensibles dentro de app
 **/.env*
