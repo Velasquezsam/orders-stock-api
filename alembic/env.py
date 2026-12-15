@@ -2,6 +2,7 @@ from alembic import context
 from sqlmodel import SQLModel
 
 from app.core.database import engine
+from app.modules.users.adapters.outbound.persistence import UserRow  # noqa: F401
 
 
 def run_migrations() -> None:

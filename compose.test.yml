@@ -22,4 +22,4 @@ services:
       DATABASE_URL: postgresql+psycopg://test_runner:${TEST_DB_PASSWORD}@db-test:5432/orders_stock_test
     volumes:
       - ./tests:/srv/tests:ro
-    command: ["python", "-m", "pytest", "-p", "no:cacheprovider", "-q"]
+    command: ["python", "-m", "pytest", "--assert=plain", "-p", "no:cacheprovider", "-q"]
