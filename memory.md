@@ -1,8 +1,8 @@
 # Memoria del proyecto
 
-## 13 de diciembre de 2026 — Etapa 1 completada
+## 14 de diciembre de 2026 — Etapa 2 completada
 
-El equipo aprobó los resultados de la etapa 0 y autorizó solo la etapa 1 en [P-003](docs/PROMPTS.md). Aprobó arquitectura, decisiones técnicas y plan, incluido Alembic, en [P-002](docs/PROMPTS.md). Se conservó la estructura existente y se actualizó la especificación previa. [AGENTS.md](AGENTS.md) recoge las convenciones de código en inglés y documentación en español.
+El equipo aprobó la etapa 1 y autorizó solo infraestructura en [P-004](docs/PROMPTS.md). Siguen vigentes las convenciones de [AGENTS.md](AGENTS.md).
 
 ## Decisiones vigentes
 
@@ -13,12 +13,14 @@ El equipo aprobó los resultados de la etapa 0 y autorizó solo la etapa 1 en [P
 
 ## Última verificación
 
-T-01.01 a T-01.03 completadas. Ver [resultados y comandos](specs/tasks.md). Git excluye secretos y Docker limita el contexto. Se inició Docker Desktop y se construyó la imagen local con Python 3.12.16 en Linux. El Python local 3.15.2 no se modificó. Instalación e importaciones correctas. Starlette advierte sobre la futura retirada de soporte para httpx en TestClient. Mantener la dependencia aprobada hasta revisar las pruebas HTTP.
+[Resultados y comandos](specs/tasks.md) de T-02.01 y T-02.02 en Docker con Python 3.12.16 y PostgreSQL 17.12. Tres pruebas aprobadas. TestClient funciona con HTTPX 0.29.0. Starlette recomienda httpx2 y mantiene una advertencia de obsolescencia. Revisar al actualizar las dependencias.
+
+El .env local está ignorado y fuera de la imagen. La plantilla requiere cuatro secretos distintos. Compose deriva DATABASE_URL. Desarrollo usa orders_stock con volumen persistente. El proyecto orders-stock-test usa db-test con orders_stock_test en memoria temporal y clave independiente. Detener esa base descarta sus datos temporales.
+
+La imagen aplica Alembic antes de Uvicorn. La revisión 0001 establece el punto de partida. FastAPI comprueba la conexión al iniciar y dispone de un proveedor de sesiones SQLModel. Documentación en http://127.0.0.1:8000/docs.
 
 ## Continuación
 
-La plantilla [de entorno](.env.example) contiene tres secretos vacíos. Las comprobaciones usaron valores efímeros sin crear `.env`. Para el arranque futuro, copiar la plantilla a `.env` y completar los secretos. Compose deriva DATABASE_URL si queda vacía. PostgreSQL 17 usa volumen persistente y red interna. La API se publicará en 127.0.0.1:8000.
+Sigue T-03.01 cuando se autorice la etapa 3. Registrar entonces los modelos de persistencia en los metadatos de Alembic y añadir su migración. Aún no existen usuarios, autenticación ni tablas de negocio. No eliminar volúmenes persistentes ni realizar commits, merges o pushes sin autorización.
 
-No iniciar la etapa 2 sin autorización. Sigue [T-02.01](specs/tasks.md). El destino de Uvicorn `app.main:app` aún no existe. Quedan pendientes el arranque HTTP, conexión a PostgreSQL, aislamiento de pruebas y migraciones. No se implementó lógica de negocio. No realizar commits ni pushes sin autorización expresa.
-
-El enunciado local `proyecto_final.md` permanece sin seguimiento en Git. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.
+El enunciado local proyecto_final.md permanece sin seguimiento en Git. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.

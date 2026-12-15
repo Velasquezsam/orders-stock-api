@@ -15,8 +15,8 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 
 ## Etapa 2 — Infraestructura
 
-- [ ] T-02.01 Probar configuración, arranque de FastAPI y conexión a PostgreSQL. Aislar la base de pruebas.
-- [ ] T-02.02 Inicializar Alembic y comprobar migraciones desde cero. Incorporar las tablas, claves UUID y restricciones con cada módulo durante las etapas 3 a 5.
+- [x] T-02.01 Probar configuración, arranque de FastAPI y conexión a PostgreSQL. Aislar la base de pruebas.
+- [x] T-02.02 Inicializar Alembic y comprobar migraciones desde cero. Incorporar las tablas, claves UUID y restricciones con cada módulo durante las etapas 3 a 5.
 
 ## Etapa 3 — Usuarios y autenticación
 
@@ -63,3 +63,20 @@ Para cada tarea funcional añadir una entrada con ID, prueba o comando, fallo RE
 - T-01.01 — Antes de configurar las exclusiones, Git no ignoraba los archivos locales. Con `git check-ignore --no-index` se comprobó la exclusión de `.env`, variantes, claves y entorno virtual. La plantilla raíz está versionada con secretos vacíos. En la imagen, `find /srv -type f` solo devolvió requirements.txt.
 - T-01.02 — Instalación limpia en `python:3.12-slim` (3.12.16), resolución de versiones con `pip freeze` y reinstalación desde requirements.txt durante la construcción. `pip check` sin conflictos. Importaciones correctas en un contenedor sin red. Starlette advierte que el uso de httpx con TestClient está obsoleto. Revisar compatibilidad al preparar las pruebas HTTP.
 - T-01.03 — Con secretos temporales en el proceso, `docker compose --env-file .env.example config --quiet` y `docker compose --env-file .env.example build api` finalizaron correctamente. Se verificó la URL interna, el volumen y la dependencia de salud. Compose rechazó por separado la ausencia de POSTGRES_PASSWORD, JWT_SECRET_KEY y ADMIN_PASSWORD. Imagen ejecutada con UID 10001 para inspección. No se inició la aplicación ni la base de datos.
+
+### Etapa 2 — 14 de diciembre de 2026
+
+- T-02.01 RED — Dos fallos por ausencia de app.main y app.core.database. GREEN — Dos pruebas pasaron. TestClient obtuvo 200 en /openapi.json y la sesión consultó orders_stock_test y cerró su transacción. El contenedor de desarrollo consultó orders_stock en PostgreSQL 17.12.
+- T-02.02 RED — Alembic falló por ausencia de script_location. GREEN — Se verificaron cero tablas públicas en la base aislada y dos ejecuciones de upgrade head alcanzaron 0001. Regresión con tres pruebas aprobadas y una advertencia de Starlette sobre HTTPX. Se conserva HTTPX porque TestClient funciona con las versiones fijadas.
+- Desarrollo — Alembic confirmó 0001 (head) sin cambios pendientes. Tras reiniciar la API, /docs devolvió 200 y la única tabla pública siguió siendo alembic_version. Se comprobó que .env queda fuera de Git y de /srv.
+
+Comandos con el entorno local configurado
+
+```powershell
+docker compose up -d --build --wait
+docker compose ps
+docker compose exec -T api alembic current
+docker compose exec -T api alembic check
+docker compose -p orders-stock-test -f compose.test.yml run --build --rm tests
+(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/openapi.json).StatusCode
+```

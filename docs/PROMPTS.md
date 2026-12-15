@@ -80,3 +80,29 @@ Se prepararon los seis documentos indicados. El plan incluye Alembic, transacci�
 > Al finalizar, explícame los archivos creados o modificados, su propósito, las verificaciones realizadas y cualquier problema pendiente.
 
 Se actualizaron `.gitignore`, `.dockerignore`, `.env.example`, `requirements.txt`, `Dockerfile` y `docker-compose.yml`. Se validaron exclusiones, dependencias y construcción con secretos temporales. Ver [tareas](../specs/tasks.md) y [memoria](../memory.md). No se inició la etapa 2 ni se hicieron commits o pushes.
+
+## P-004 — Infraestructura con TDD
+
+14 de diciembre de 2026 · Codex · Etapa 2
+
+> Apruebo los resultados de la etapa 1.
+>
+> Implementa exclusivamente la etapa 2, comenzando por T-02.01 y respetando el orden de las tareas aprobadas.
+>
+> Consideraciones:
+>
+> - Aplica TDD desde las primeras pruebas de infraestructura.
+> - Utiliza Docker con Python 3.12 para ejecutar la aplicación y las pruebas.
+> - Configura FastAPI, PostgreSQL, las sesiones de base de datos y Alembic.
+> - Prepara el archivo .env local sin versionar ni mostrar sus secretos.
+> - Verifica el funcionamiento real de los contenedores y la conexión a PostgreSQL.
+> - Comprueba el funcionamiento de TestClient y revisa la advertencia de HTTPX registrada en memory.md.
+> - Utiliza una base de datos de pruebas aislada.
+> - No implementes funcionalidades de negocio ni avances a la etapa 3.
+> - No elimines volúmenes persistentes ni realices commits, merges o pushes sin mi autorización.
+>
+> Actualiza tasks.md, memory.md y docs/PROMPTS.md.
+>
+> Al finalizar, presenta los archivos modificados, las decisiones tomadas, los resultados reales de las pruebas, los comandos de verificación y cualquier problema pendiente.
+
+Se implementaron arranque, configuración, sesiones, pruebas aisladas y migración base. Se verificó TestClient y se mantuvo HTTPX con la advertencia visible. Ver [tareas](../specs/tasks.md) y [memoria](../memory.md).
