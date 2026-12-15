@@ -58,3 +58,25 @@ Se revisaron las 27 secciones y la especificación previa. Se propuso mantener l
 > Al finalizar, presenta un resumen de los archivos modificados, las decisiones documentadas y las verificaciones realizadas. Actualiza memory.md y registra este prompt en docs/PROMPTS.md.
 
 Se prepararon los seis documentos indicados. El plan incluye Alembic, transacción compartida y bloqueos. La especificación y las tareas definen los resultados esperados bajo concurrencia. Verificaciones y siguiente paso en [memoria](../memory.md).
+
+## P-003 — Configuración del entorno
+
+13 de diciembre de 2026 · Codex · Etapa 1
+
+> Apruebo los resultados de la etapa 0.
+>
+> Lee AGENTS.md, specs/spec.md, specs/plan.md, specs/tasks.md y memory.md para recuperar el contexto del proyecto.
+>
+> Comienza la etapa 1, siguiendo el orden de las tareas definidas en tasks.md, empezando por T-01.01.
+>
+> Configura primero los archivos de exclusión y la protección de secretos. Después continúa con las dependencias, variables de entorno y configuración de Docker según el plan aprobado.
+>
+> No implementes funcionalidades de negocio ni avances a la etapa 2.
+>
+> Realiza las verificaciones correspondientes, actualiza tasks.md y memory.md, y registra este prompt en docs/PROMPTS.md.
+>
+> No realices commits ni pushes sin mi autorización.
+>
+> Al finalizar, explícame los archivos creados o modificados, su propósito, las verificaciones realizadas y cualquier problema pendiente.
+
+Se actualizaron `.gitignore`, `.dockerignore`, `.env.example`, `requirements.txt`, `Dockerfile` y `docker-compose.yml`. Se validaron exclusiones, dependencias y construcción con secretos temporales. Ver [tareas](../specs/tasks.md) y [memoria](../memory.md). No se inició la etapa 2 ni se hicieron commits o pushes.

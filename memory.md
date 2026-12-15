@@ -1,8 +1,8 @@
 # Memoria del proyecto
 
-## 13 de diciembre de 2026 — Etapa 0 completada
+## 13 de diciembre de 2026 — Etapa 1 completada
 
-El equipo aprobó arquitectura, decisiones técnicas y plan, incluido Alembic, en [P-002](docs/PROMPTS.md). Se conservó la estructura existente y se actualizó la especificación previa. [AGENTS.md](AGENTS.md) recoge las convenciones de código en inglés y documentación en español.
+El equipo aprobó los resultados de la etapa 0 y autorizó solo la etapa 1 en [P-003](docs/PROMPTS.md). Aprobó arquitectura, decisiones técnicas y plan, incluido Alembic, en [P-002](docs/PROMPTS.md). Se conservó la estructura existente y se actualizó la especificación previa. [AGENTS.md](AGENTS.md) recoge las convenciones de código en inglés y documentación en español.
 
 ## Decisiones vigentes
 
@@ -13,10 +13,12 @@ El equipo aprobó arquitectura, decisiones técnicas y plan, incluido Alembic, e
 
 ## Última verificación
 
-Revisión documental de los seis archivos, enlaces internos, diez rutas y correspondencia de los 13 requisitos y criterios con las tareas y las ocho reglas. Comprobación de diferencias con Git. Las pruebas de la [especificación](specs/spec.md) están planificadas. No se han ejecutado pruebas de aplicación, migraciones ni verificaciones de concurrencia.
+T-01.01 a T-01.03 completadas. Ver [resultados y comandos](specs/tasks.md). Git excluye secretos y Docker limita el contexto. Se inició Docker Desktop y se construyó la imagen local con Python 3.12.16 en Linux. El Python local 3.15.2 no se modificó. Instalación e importaciones correctas. Starlette advierte sobre la futura retirada de soporte para httpx en TestClient. Mantener la dependencia aprobada hasta revisar las pruebas HTTP.
 
 ## Continuación
 
-La autorización cubre exclusivamente la etapa 0. El código Python, la instalación de dependencias y la configuración de Docker siguen pendientes. No realizar commits ni pushes sin autorización expresa.
+La plantilla [de entorno](.env.example) contiene tres secretos vacíos. Las comprobaciones usaron valores efímeros sin crear `.env`. Para el arranque futuro, copiar la plantilla a `.env` y completar los secretos. Compose deriva DATABASE_URL si queda vacía. PostgreSQL 17 usa volumen persistente y red interna. La API se publicará en 127.0.0.1:8000.
 
-Próximo paso al autorizar la etapa 1, [T-01.01](specs/tasks.md). Proteger secretos antes de crear un archivo de entorno real. El enunciado local `proyecto_final.md` permanece sin seguimiento en Git. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.
+No iniciar la etapa 2 sin autorización. Sigue [T-02.01](specs/tasks.md). El destino de Uvicorn `app.main:app` aún no existe. Quedan pendientes el arranque HTTP, conexión a PostgreSQL, aislamiento de pruebas y migraciones. No se implementó lógica de negocio. No realizar commits ni pushes sin autorización expresa.
+
+El enunciado local `proyecto_final.md` permanece sin seguimiento en Git. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.

@@ -9,9 +9,9 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 
 ## Etapa 1 — Entorno
 
-- [ ] T-01.01 Proteger secretos y archivos locales con reglas de exclusión. Verificar que se ignora `.env` y se conserva `.env.example` con marcadores.
-- [ ] T-01.02 Validar versiones en Python 3.12 y preparar dependencias reproducibles. Comprobar instalación en entorno limpio.
-- [ ] T-01.03 Preparar Dockerfile y Compose para API y PostgreSQL con volumen y comprobación de disponibilidad. Validar configuración y construcción.
+- [x] T-01.01 Proteger secretos y archivos locales con reglas de exclusión. Verificar que se ignora `.env` y se conserva `.env.example` con marcadores.
+- [x] T-01.02 Validar versiones en Python 3.12 y preparar dependencias reproducibles. Comprobar instalación en entorno limpio.
+- [x] T-01.03 Preparar Dockerfile y Compose para API y PostgreSQL con volumen y comprobación de disponibilidad. Validar configuración y construcción.
 
 ## Etapa 2 — Infraestructura
 
@@ -57,3 +57,9 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 ## Registro de verificación
 
 Para cada tarea funcional añadir una entrada con ID, prueba o comando, fallo RED observado, resultado GREEN y regresión tras refactorización. Vincular el commit cuando exista. Las verificaciones documentales de la etapa 0 están en [memoria](../memory.md). No hay pruebas funcionales ejecutadas.
+
+### Etapa 1 — 13 de diciembre de 2026
+
+- T-01.01 — Antes de configurar las exclusiones, Git no ignoraba los archivos locales. Con `git check-ignore --no-index` se comprobó la exclusión de `.env`, variantes, claves y entorno virtual. La plantilla raíz está versionada con secretos vacíos. En la imagen, `find /srv -type f` solo devolvió requirements.txt.
+- T-01.02 — Instalación limpia en `python:3.12-slim` (3.12.16), resolución de versiones con `pip freeze` y reinstalación desde requirements.txt durante la construcción. `pip check` sin conflictos. Importaciones correctas en un contenedor sin red. Starlette advierte que el uso de httpx con TestClient está obsoleto. Revisar compatibilidad al preparar las pruebas HTTP.
+- T-01.03 — Con secretos temporales en el proceso, `docker compose --env-file .env.example config --quiet` y `docker compose --env-file .env.example build api` finalizaron correctamente. Se verificó la URL interna, el volumen y la dependencia de salud. Compose rechazó por separado la ausencia de POSTGRES_PASSWORD, JWT_SECRET_KEY y ADMIN_PASSWORD. Imagen ejecutada con UID 10001 para inspección. No se inició la aplicación ni la base de datos.
