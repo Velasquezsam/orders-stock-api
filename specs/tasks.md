@@ -32,10 +32,10 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 
 ## Etapa 5 — Pedidos y elementos
 
-- [ ] T-05.01 · FR-08 / AC-08 · RN-07 · Crear pedido vacío para el usuario autenticado. Verificar UUID, fecha UTC, estado y total.
-- [ ] T-05.02 · FR-10 / AC-10 · RN-07 · Probar listado y detalle con ADMIN y dos clientes. Verificar aislamiento de pedidos.
-- [ ] T-05.03 · FR-09 / AC-09 · RN-01, RN-07 · Agregar elementos solo a pedidos propios pendientes. Probar cero, negativos, producto repetido, precio conservado y stock intacto.
-- [ ] T-05.04 · FR-13 / AC-13 · RN-06 · Verificar suma decimal exacta con varios productos y cantidades acumuladas.
+- [x] T-05.01 · FR-08 / AC-08 · RN-07 · Crear pedido vacío para el usuario autenticado. Verificar UUID, fecha UTC, estado y total.
+- [x] T-05.02 · FR-10 / AC-10 · RN-07 · Probar listado y detalle con ADMIN y dos clientes. Verificar aislamiento de pedidos.
+- [x] T-05.03 · FR-09 / AC-09 · RN-01, RN-07 · Agregar elementos solo a pedidos propios pendientes. Probar cero, negativos, producto repetido, precio conservado y stock intacto.
+- [x] T-05.04 · FR-13 / AC-13 · RN-06 · Verificar suma decimal exacta con varios productos y cantidades acumuladas.
 
 ## Etapa 6 — Confirmación e inventario
 
@@ -118,6 +118,30 @@ Alembic generó la revisión 0003 a partir de los metadatos. Se revisó y simpli
 
 ```powershell
 docker compose -p orders-stock-test -f compose.test.yml run --build --rm tests
+docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic current
+docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic check
+```
+
+## Etapa 5 — Verificación del 16 de diciembre de 2026
+
+Rama `orders`. Contrato y criterios en [spec.md](spec.md). Todas las ejecuciones usaron el servicio tests y PostgreSQL aislado.
+
+| Tarea | RED observado | GREEN observado |
+|---|---|---|
+| T-05.01 · AC-08 · RN-07 | 3 fallos de creación y permisos. POST devolvía 404. | 3 aprobadas. UUID v4, propietario autenticado, UTC, PENDING, lista vacía, total 0.00 y persistencia. Campos controlados por el servidor rechazados con 422. |
+| T-05.02 · AC-10 · RN-07 | 4 fallos. Listado 405 y detalle 404. | 7 acumuladas. Dos clientes aislados y ADMIN con lectura global. Se comprobó 403 para acceso ajeno, 401 sin token, 404 para UUID inexistente y 422 para formato inválido. |
+| T-05.03 · AC-09 · RN-01 y RN-07 | 13 fallos y 1 prueba ya verde. El dominio admitía cantidades inválidas y faltaba la ruta. El caso de recursos inexistentes ya obtenía 404. | 21 acumuladas. Solo el dueño puede agregar. La repetición conserva UUID y precio original. El estado CONFIRMED se preparó por SQL en pruebas para verificar 409. El stock permaneció intacto. |
+| T-05.04 · AC-13 · RN-06 | 3 fallos. El total permanecía en 0.00. | 24 acumuladas. Se verificó 2 × 10.25 + 3 × 0.10 = 20.80 en dominio, API y base de datos, además de importes grandes. |
+
+REFACTOR — Se centralizó la verificación de existencia y propiedad en `_accessible`. Se agregaron dos pruebas con dobles y dos de integración para límites, precio suministrado y concurrencia. Dos solicitudes simultáneas acumularon 2 + 3 unidades, una línea, total 51.25 y stock intacto. Se corrigió una colisión de nombres entre módulos de prueba. Ese error de colección no se contabilizó como RED.
+
+Regresión con 85 pruebas aprobadas en 8,10 s (57 anteriores y 28 nuevas). Una advertencia conocida de Starlette sobre HTTPX. Alembic 0004 sin diferencias. Se revisaron restricciones, claves foráneas y unicidad por pedido y producto. En otra base temporal vacía se probó el ciclo 0004 → 0003 → 0004. No se ejecutó downgrade en bases con datos de desarrollo.
+
+Para reproducir las verificaciones desde la raíz
+
+```powershell
+docker compose -p orders-stock-test -f compose.test.yml run --rm --build tests python -m pytest -q --assert=plain -p no:cacheprovider --tb=short tests/unit/test_order.py tests/application/test_order_permissions.py tests/integration/test_orders.py
+docker compose -p orders-stock-test -f compose.test.yml run --rm --build tests
 docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic current
 docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic check
 ```

@@ -2,6 +2,7 @@ from alembic import context
 from sqlmodel import SQLModel
 
 from app.core.database import engine
+from app.modules.orders.adapters.outbound.persistence import OrderItemRow, OrderRow  # noqa: F401
 from app.modules.products.adapters.outbound.persistence import ProductRow  # noqa: F401
 from app.modules.users.adapters.outbound.persistence import UserRow  # noqa: F401
 

@@ -165,3 +165,33 @@ Se completaron T-03.01 a T-03.04 y la revisión 0002. Los permisos se probaron c
 > Al finalizar, presenta las tareas completadas, los archivos creados y modificados, los endpoints implementados, la evidencia TDD, los resultados de las pruebas, el estado de las migraciones y cualquier problema pendiente.
 
 Se completaron T-04.01 y T-04.02 con tres rutas autenticadas y la revisión 0003. Se probaron ambos perfiles y las migraciones en PostgreSQL aislado. Ver [evidencia](../specs/tasks.md) y [memoria](../memory.md).
+
+## P-007 — Gestión de pedidos
+
+16 de diciembre de 2026 · Codex · Etapa 5 · Rama orders
+
+> Implementa la etapa 5 — Gestión de pedidos en la rama orders.
+>
+> Implementa:
+>
+> - Entidades Order y OrderItem.
+> - Creación de pedidos con estado PENDING.
+> - Incorporación de productos y acumulación de cantidades.
+> - Cálculo del total utilizando Decimal.
+> - Consulta de pedidos según el perfil y propietario.
+> - Repositorios, adaptadores de persistencia y endpoints.
+> - Migraciones de Alembic.
+>
+> Aplica SDD y TDD, manteniendo la arquitectura hexagonal y reutilizando los módulos existentes.
+>
+> Verifica especialmente las cantidades inválidas, el acceso a pedidos ajenos, la modificación de pedidos confirmados y el cálculo del total.
+>
+> No reserves ni descuentes stock. La confirmación de pedidos corresponde exclusivamente a la etapa 6.
+>
+> Ejecuta la suite completa de pruebas en Docker, registra la evidencia RED/GREEN y actualiza tasks.md, memory.md y docs/PROMPTS.md.
+>
+> No avances a la etapa 6 ni realices commits, merges o pushes sin mi autorización.
+>
+> Al finalizar, presenta un informe de implementación y verificación.
+
+Se completaron T-05.01 a T-05.04. Se verificaron las cuatro rutas, el aislamiento por propietario, las cantidades concurrentes, el precio original, la suma decimal y la migración 0004 en Docker aislado. Ver [evidencia](../specs/tasks.md) y [estado](../memory.md).
