@@ -9,7 +9,8 @@ from sqlmodel import Session
 from app.core.config import AdminSettings
 from app.core.database import engine
 from app.modules.auth.adapters.outbound.hashing import password_hasher
-from app.modules.auth.router import router
+from app.modules.auth.router import router as auth_router
+from app.modules.products.router import router as products_router
 from app.modules.users.adapters.outbound.persistence import SqlUserRepository
 from app.modules.users.application.services import ensure_admin
 
@@ -31,7 +32,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Orders Stock API", lifespan=lifespan)
-app.include_router(router)
+app.include_router(auth_router)
+app.include_router(products_router)
 
 
 @app.exception_handler(RequestValidationError)
