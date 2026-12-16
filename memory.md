@@ -1,8 +1,8 @@
 # Memoria del proyecto
 
-## 15 de diciembre de 2026 — Etapa 4 completada
+## 16 de diciembre de 2026 — Etapa 5 completada
 
-El equipo aprobó la etapa 3 y autorizó exclusivamente el catálogo en [P-006](docs/PROMPTS.md). Se mantienen las convenciones de [AGENTS.md](AGENTS.md).
+Se implementó la gestión de pedidos en la rama orders según [P-007](docs/PROMPTS.md). Se mantienen las convenciones de [AGENTS.md](AGENTS.md).
 
 ## Decisiones vigentes
 
@@ -17,10 +17,12 @@ POST /auth/register acepta email y password y devuelve solo id, email y role. PO
 
 POST /products requiere ADMIN en la dependencia HTTP y en el caso de uso. GET /products y GET /products/{id} admiten ADMIN y CUSTOMER. Devuelven stock y precio como cadena decimal de dos posiciones. El dominio usa Decimal y stock entero no negativo. La persistencia usa NUMERIC(18,2) e INTEGER. No hay modificación manual de stock.
 
-Regresión en Docker con 57 pruebas aprobadas y la advertencia conocida de Starlette sobre HTTPX. Ver [evidencia de TDD](specs/tasks.md). Usar el comando predeterminado de compose.test.yml con --assert=plain. En db-test, orders_stock_test está en 0003 (head). Se verificó la reversión en otra base temporal. Ambas bases son efímeras.
+POST /orders crea un pedido PENDING del CUSTOMER autenticado. GET /orders y GET /orders/{id} permiten al ADMIN leer todos y al CUSTOMER solo los propios. POST /orders/{id}/items bloquea el pedido antes de leer sus elementos. Solo el propietario puede agregar cantidades enteras positivas. Se acumulan por producto, conservando el precio unitario inicial. Se persisten elementos y total Decimal en una sola transacción sin reservar ni descontar stock.
 
-Desarrollo quedó detenido. Última revisión de desarrollo verificada en la etapa anterior, 0002. Al ejecutar docker compose up -d --build --wait se aplicará 0003 antes de iniciar Uvicorn. El archivo .env continúa ignorado.
+Regresión en Docker con 85 pruebas aprobadas y la advertencia conocida de Starlette sobre HTTPX. Ver [evidencia de TDD](specs/tasks.md). Usar el comando predeterminado de compose.test.yml con --assert=plain. En db-test, orders_stock_test está en 0004 (head). Se verificó la reversión en otra base temporal.
+
+Desarrollo sigue activo con la imagen anterior en 0003. Para publicar las rutas locales y aplicar 0004, reconstruir con `docker compose up -d --build --wait`. El archivo .env continúa ignorado.
 
 ## Continuación
 
-Esperar autorización para T-05.01. No hay pedidos implementados. No eliminar volúmenes persistentes ni realizar commits, merges o pushes sin autorización. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.
+Esperar autorización para T-06.01. No se implementó la confirmación. CONFIRMED solo se preparó como dato de prueba para verificar la prohibición de editar. No eliminar volúmenes persistentes ni realizar commits, merges o pushes sin autorización. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.
