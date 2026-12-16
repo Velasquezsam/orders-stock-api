@@ -1,0 +1,16 @@
+from typing import Protocol
+from uuid import UUID
+
+from app.modules.orders.domain.entities import Order, OrderItem
+
+
+class OrderRepository(Protocol):
+    def add(self, order: Order) -> None: ...
+
+    def by_id(self, order_id: UUID) -> Order | None: ...
+
+    def list_orders(self, customer_id: UUID | None) -> list[Order]: ...
+
+    def for_update(self, order_id: UUID) -> Order | None: ...
+
+    def save_item(self, order: Order, item: OrderItem) -> None: ...
