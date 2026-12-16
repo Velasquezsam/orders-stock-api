@@ -136,3 +136,32 @@ Se implementaron arranque, configuración, sesiones, pruebas aisladas y migraci�
 > Al finalizar, presenta los archivos modificados, endpoints implementados, evidencia RED/GREEN, resultados de las pruebas, estado de las migraciones y problemas pendientes.
 
 Se completaron T-03.01 a T-03.04 y la revisión 0002. Los permisos se probaron con dobles y rutas de prueba. Ver [evidencia y corrección de la salida de Pytest](../specs/tasks.md) y [memoria](../memory.md).
+
+## P-006 — Catálogo de productos
+
+15 de diciembre de 2026 · Codex · Etapa 4
+
+> Apruebo los resultados de la etapa 3.
+>
+> Implementa exclusivamente la etapa 4, comenzando por T-04.01 y siguiendo el orden de las tareas aprobadas.
+>
+> Consideraciones:
+>
+> - Mantén la arquitectura hexagonal y las convenciones establecidas en los módulos anteriores.
+> - Aplica SDD y TDD, registrando evidencia real de RED, GREEN y REFACTOR cuando corresponda.
+> - Implementa la creación y consulta de productos, incluyendo su disponibilidad de stock.
+> - Restringe la creación de productos al perfil ADMIN.
+> - Reutiliza las dependencias de autenticación y autorización implementadas en la etapa 3.
+> - Utiliza UUID v4, Decimal para precios y cantidades enteras no negativas para el stock.
+> - Mantén las reglas de negocio independientes de FastAPI y SQLModel.
+> - Genera, revisa y verifica la migración correspondiente de Alembic.
+> - Ejecuta todas las pruebas en el entorno Docker aislado y comprueba que no existan regresiones.
+> - No agregues endpoints de modificación manual del inventario, eliminación o actualización de productos fuera del alcance aprobado.
+> - No implementes pedidos ni avances a la etapa 5.
+> - No realices commits, merges ni pushes sin mi autorización.
+>
+> Actualiza `specs/tasks.md`, `memory.md` y `docs/PROMPTS.md`.
+>
+> Al finalizar, presenta las tareas completadas, los archivos creados y modificados, los endpoints implementados, la evidencia TDD, los resultados de las pruebas, el estado de las migraciones y cualquier problema pendiente.
+
+Se completaron T-04.01 y T-04.02 con tres rutas autenticadas y la revisión 0003. Se probaron ambos perfiles y las migraciones en PostgreSQL aislado. Ver [evidencia](../specs/tasks.md) y [memoria](../memory.md).

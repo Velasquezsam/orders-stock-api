@@ -27,8 +27,8 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 
 ## Etapa 4 — Catálogo
 
-- [ ] T-04.01 · FR-05 / AC-05 y FR-04 / AC-04 · RN-08 · Comprobar creación por ADMIN, rechazo de CUSTOMER, precio, stock y persistencia.
-- [ ] T-04.02 · FR-06 / AC-06 y FR-07 / AC-07 · Probar listado y detalle con stock para ambos roles, token ausente y producto inexistente.
+- [x] T-04.01 · FR-05 / AC-05 y FR-04 / AC-04 · RN-08 · Comprobar creación por ADMIN, rechazo de CUSTOMER, precio, stock y persistencia.
+- [x] T-04.02 · FR-06 / AC-06 y FR-07 / AC-07 · Probar listado y detalle con stock para ambos roles, token ausente y producto inexistente.
 
 ## Etapa 5 — Pedidos y elementos
 
@@ -104,3 +104,20 @@ docker compose exec -T api alembic check
 ```
 
 Integrar la política de permisos en los casos de uso y rutas reales de las etapas 4 a 6 al implementarlos.
+
+### Etapa 4 — 15 de diciembre de 2026
+
+| Tarea y criterios | RED observado | GREEN observado |
+|---|---|---|
+| T-04.01 · FR-04/AC-04, FR-05/AC-05, RN-08 | 11 pruebas HTTP fallaron porque faltaba el alta. Otras 10 fallaron al aceptar valores inválidos y permitir crear sin ADMIN en el caso de uso. | 21 aprobadas. Se comprobó el UUID v4 y se leyó el precio y stock desde una conexión distinta tras la creación. |
+| T-04.02 · FR-06/AC-06, FR-07/AC-07 | 7 fallos de consulta al faltar las rutas autenticadas. | 18 pruebas HTTP de productos aprobadas, incluidas las 7 nuevas para ambos roles, stock, ausencia de token, UUID inválido y producto inexistente. |
+
+REFACTOR — Se sustituyó la captura genérica de PermissionError por ProductCreationForbidden, se conservó la ruta {id} usando product_id internamente y se reflejaron límites de entrada en el esquema HTTP. La regresión en Docker arrojó 57 pruebas aprobadas en 4,51 s, incluidas las 29 anteriores. Persiste la advertencia de Starlette sobre HTTPX.
+
+Alembic generó la revisión 0003 a partir de los metadatos. Se revisó y simplificó el DDL. PostgreSQL confirmó PK UUID, descripción opcional, NUMERIC(18,2), stock entero y restricciones de precio positivo y stock no negativo. En una base temporal aparte se verificó la secuencia desde cero hasta 0003, reversión a 0002 y regreso a 0003. Sin diferencias de esquema. Desarrollo quedó detenido y sin cambios durante la etapa.
+
+```powershell
+docker compose -p orders-stock-test -f compose.test.yml run --build --rm tests
+docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic current
+docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic check
+```

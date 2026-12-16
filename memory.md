@@ -1,8 +1,8 @@
 # Memoria del proyecto
 
-## 15 de diciembre de 2026 — Etapa 3 completada
+## 15 de diciembre de 2026 — Etapa 4 completada
 
-El equipo aprobó la etapa 2 y autorizó exclusivamente las tareas de identidad y acceso en [P-005](docs/PROMPTS.md). Se mantienen las convenciones de [AGENTS.md](AGENTS.md).
+El equipo aprobó la etapa 3 y autorizó exclusivamente el catálogo en [P-006](docs/PROMPTS.md). Se mantienen las convenciones de [AGENTS.md](AGENTS.md).
 
 ## Decisiones vigentes
 
@@ -15,12 +15,12 @@ El equipo aprobó la etapa 2 y autorizó exclusivamente las tareas de identidad 
 
 POST /auth/register acepta email y password y devuelve solo id, email y role. POST /auth/token recibe el formulario OAuth2 con correo en username y contraseña en password. JWT HS256 con sub y exp. current_user consulta al usuario vigente. require_role aplica la política has_role. Para correos de ADMIN ocupados por CUSTOMER se interrumpe el arranque sin cambiar el rol.
 
-Desarrollo en orders_stock con volumen persistente. Pruebas en orders_stock_test de db-test con almacenamiento temporal y credenciales generadas por proceso. El .env local está ignorado. La revisión 0002 crea users y se aplicó en ambas bases. El ADMIN se mantuvo único al reiniciar. La API está en http://127.0.0.1:8000/docs.
+POST /products requiere ADMIN en la dependencia HTTP y en el caso de uso. GET /products y GET /products/{id} admiten ADMIN y CUSTOMER. Devuelven stock y precio como cadena decimal de dos posiciones. El dominio usa Decimal y stock entero no negativo. La persistencia usa NUMERIC(18,2) e INTEGER. No hay modificación manual de stock.
 
-Regresión de 29 pruebas aprobadas en Docker. Continúa la advertencia de Starlette sobre HTTPX. Se corrigió la impresión de un token temporal de prueba en un fallo de Pytest. Usar el comando predeterminado de compose.test.yml con --assert=plain. Ver [evidencia RED y GREEN](specs/tasks.md).
+Regresión en Docker con 57 pruebas aprobadas y la advertencia conocida de Starlette sobre HTTPX. Ver [evidencia de TDD](specs/tasks.md). Usar el comando predeterminado de compose.test.yml con --assert=plain. En db-test, orders_stock_test está en 0003 (head). Se verificó la reversión en otra base temporal. Ambas bases son efímeras.
+
+Desarrollo quedó detenido. Última revisión de desarrollo verificada en la etapa anterior, 0002. Al ejecutar docker compose up -d --build --wait se aplicará 0003 antes de iniciar Uvicorn. El archivo .env continúa ignorado.
 
 ## Continuación
 
-Esperar autorización para T-04.01. Las comprobaciones HTTP de roles hasta ahora usan rutas exclusivas de las pruebas. Faltan la aplicación de permisos y las pruebas sobre las futuras rutas de productos y pedidos. No eliminar volúmenes persistentes ni realizar commits, merges o pushes sin autorización.
-
-El enunciado local proyecto_final.md permanece sin seguimiento en Git. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.
+Esperar autorización para T-05.01. No hay pedidos implementados. No eliminar volúmenes persistentes ni realizar commits, merges o pushes sin autorización. La entrega de la URL vence el 16 de diciembre de 2026 a las 11:59 p. m.
