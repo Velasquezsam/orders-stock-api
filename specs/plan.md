@@ -1,6 +1,6 @@
 # Plan técnico
 
-Diseño aprobado el 13 de diciembre de 2026. Este plan describe trabajo futuro. Consultar el [contrato funcional](spec.md) y las [tareas por etapa](tasks.md).
+Diseño aprobado el 13 de diciembre de 2026. Este plan describe el diseño; ver tasks.md para la evidencia de implementación. Consultar el [contrato funcional](spec.md) y las [tareas por etapa](tasks.md).
 
 ## 1. Arquitectura y dependencias internas
 
@@ -8,14 +8,14 @@ Un monolito modular permite ejecutar la API en un proceso y coordinar pedidos e 
 
 | Ubicación prevista | Responsabilidad |
 |---|---|
-| `app/main.py` y `app/routes.py` | Crear FastAPI, conectar dependencias, ejecutar inicialización y montar routers |
+| `app/main.py` | Crear FastAPI, conectar dependencias, ejecutar inicialización y montar routers |
 | `app/core/` | Configuración, motor, sesiones, composición de adaptadores, arranque y traducción de errores compartidos |
 | `app/modules/users/` | User, Role, registro CUSTOMER, búsqueda por correo o UUID, alta inicial idempotente y repositorio |
 | `app/modules/auth/` | Rutas públicas, autenticación, puertos para hashes y tokens, adaptadores Argon2 y JWT, identidad autenticada |
 | `app/modules/products/` | Product, alta administrativa, catálogo, consulta y descuento de existencias |
 | `app/modules/orders/` | Order, OrderItem, OrderStatus, titularidad, consulta, cantidades, total y confirmación transaccional |
 
-Dentro de cada módulo, crear solo lo necesario. Usar `domain/` para entidades y `domain/ports/` para contratos de repositorios. En `application/` ubicar casos de uso y puertos de servicios externos o transacciones. Los routers, esquemas y dependencias HTTP son adaptadores de entrada. En `adapters/outbound/` ubicar criptografía o persistencia con modelos SQLModel y repositorios. El registro expuesto por auth delega en users. Orders usa el puerto de productos sin llamar a sus rutas.
+Dentro de cada módulo, crear solo lo necesario. Usar `domain/` para entidades y `domain/ports.py` para contratos de repositorios. En `application/` ubicar casos de uso y puertos de servicios externos o transacciones. Los routers, esquemas y dependencias HTTP son adaptadores de entrada. En `adapters/outbound/` ubicar criptografía o persistencia con modelos SQLModel y repositorios. El registro expuesto por auth delega en users. Orders usa el puerto de productos sin llamar a sus rutas.
 
 ## 2. Entorno previsto
 
@@ -33,7 +33,7 @@ Verificar compatibilidad y fijar versiones en `requirements.txt` durante la etap
 - Firma y vigencia mediante `JWT_SECRET_KEY`, `JWT_ALGORITHM` (HS256) y `ACCESS_TOKEN_EXPIRE_MINUTES`.
 - Administrador inicial mediante `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
 
-Compose tendrá servicios API y PostgreSQL, volumen persistente y comprobación de disponibilidad de PostgreSQL. Ejecutar migraciones Alembic antes del alta inicial. Probar arranque desde una base vacía y reinicio conservando el volumen. No se requiere una ruta HTTP auxiliar.
+Compose tendrá servicios API y PostgreSQL, volumen persistente y comprobaciones de disponibilidad de PostgreSQL y de la API (OpenAPI). Ejecutar migraciones Alembic antes del alta inicial. Probar arranque desde una base vacía y reinicio conservando el volumen. No se requiere una ruta HTTP auxiliar.
 
 ## 3. Identidad y autorización
 
@@ -56,3 +56,7 @@ Probar con dos sesiones independientes y operaciones sincronizadas sobre Postgre
 ## 5. Secuencia de entrega
 
 Cerrar documentación, preparar entorno e infraestructura, desarrollar identidad, catálogo y pedidos, y completar confirmación y pruebas integrales. Aplicar RED, GREEN y refactorización por comportamiento desde la primera funcionalidad. Las etapas 7 y 8 consolidan regresión, demostración y entrega. El [listado de tareas](tasks.md) especifica las dependencias, pruebas y resultados requeridos.
+
+## 6. Mejora de catálogo (FR-14 / AC-14)
+
+La entidad elimina espacios exteriores y limita el nombre a 200 caracteres. La revisión 0005 agrega una columna generada `name_key = lower(btrim(name))` y una restricción UNIQUE en PostgreSQL. El repositorio usa INSERT ON CONFLICT DO NOTHING sobre dicha restricción y devuelve un booleano; el caso de uso interpreta el conflicto y el router responde 409. La restricción evita condiciones de carrera sin acoplar el núcleo a SQL. No se cambia el UUID ni el stock del producto existente. Si hay duplicados previos, la migración falla de forma transaccional: no se borran ni fusionan datos. Para comprobar la versión usar una base nueva; la reconciliación de datos antiguos requiere decisión explícita del equipo.

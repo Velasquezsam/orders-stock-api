@@ -39,18 +39,20 @@ Seguir el [plan](plan.md) en orden. Cada etapa depende de la anterior. Dentro de
 
 ## Etapa 6 — Confirmación e inventario
 
-- [ ] T-06.01 · FR-11 / AC-11 · RN-02, RN-03, RN-05, RN-07 · Probar pedido vacío, faltantes, repetición, acceso ajeno y confirmación válida.
-- [ ] T-06.02 · FR-12 / AC-12 · RN-03, RN-04 · Compartir una única transacción entre ambos repositorios. Verificar descuento exacto y reversión total ante fallo después de una escritura.
-- [ ] T-06.03 · FR-12 / AC-12 y FR-09 / AC-09 · RN-03, RN-04, RN-05 · Ejecutar en PostgreSQL los tres escenarios concurrentes de la sección 7 de la especificación. Comprobar respuestas y estado persistido.
+- [x] T-06.01 · FR-11 / AC-11 · RN-02, RN-03, RN-05, RN-07 · Probar pedido vacío, faltantes, repetición, acceso ajeno y confirmación válida.
+- [x] T-06.02 · FR-12 / AC-12 · RN-03, RN-04 · Compartir una única transacción entre ambos repositorios. Verificar descuento exacto y reversión total ante fallo después de una escritura.
+- [x] T-06.03 · FR-12 / AC-12 y FR-09 / AC-09 · RN-03, RN-04, RN-05 · Ejecutar en PostgreSQL los tres escenarios concurrentes de la sección 7 de la especificación. Comprobar respuestas y estado persistido.
+
+- [x] T-06.04 · FR-14 / AC-14 (mejora adicional) · Evitar duplicados de catálogo, incluyendo altas simultáneas. Núcleo, migración 0005 y pruebas HTTP verificados.
 
 ## Etapa 7 — Verificación integral
 
-- [ ] T-07.01 Ejecutar pruebas unitarias, de aplicación y de integración. Revisar todos los AC y permisos HTTP, incluidos los intentos de ADMIN de operar pedidos y de CUSTOMER de acceder a pedidos ajenos.
-- [ ] T-07.02 Verificar construcción limpia, migraciones, reinicio con datos persistentes y ADMIN único. Revisar archivos e historial en busca de secretos.
+- [x] T-07.01 Ejecutar pruebas unitarias, de aplicación y de integración. Revisar todos los AC y permisos HTTP, incluidos los intentos de ADMIN de operar pedidos y de CUSTOMER de acceder a pedidos ajenos.
+- [ ] T-07.02 Construcción, migraciones, reinicio persistente y ADMIN inicial verificados. Pendiente revisión final de archivos e historial en busca de secretos.
 
 ## Etapa 8 — Entrega y defensa
 
-- [ ] T-08.01 Completar README con propósito, integrantes, requisitos, ejecución, pruebas, variables, arquitectura, decisiones, autenticación, roles y ADMIN inicial. Conciliar memoria, prompts y resultados.
+- [x] T-08.01 (README y seguimiento conciliados con resultados reales; confirmar integrantes antes de publicar) Completar README con propósito, integrantes, requisitos, ejecución, pruebas, variables, arquitectura, decisiones, autenticación, roles y ADMIN inicial. Conciliar memoria, prompts y resultados.
 - [ ] T-08.02 Ensayar en la laptop del equipo registro, autenticación, catálogo, pedido, confirmación, stock, persistencia y pruebas. Preparar a cada integrante para explicar la solución completa.
 - [ ] T-08.03 Revisar historial y participación del equipo, acceso del docente y entrega de URL GitHub dentro del plazo. Respetar la autorización requerida para commits y pushes.
 
@@ -145,3 +147,59 @@ docker compose -p orders-stock-test -f compose.test.yml run --rm --build tests
 docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic current
 docker compose -p orders-stock-test -f compose.test.yml run --rm tests alembic check
 ```
+
+
+## Etapa 6 — Implementación y verificación parcial, 16 de diciembre de 2026
+
+Asistencia mediante ChatGPT sobre la instantánea ZIP de main `8cb0a19034684012dca9716b32183ae8ff4d27d8`. Se conservó la especificación, el plan y las migraciones. Ver [P-008](../docs/PROMPTS.md).
+
+| Tarea | Evidencia observada y pendiente |
+|---|---|
+| T-06.01 · FR-11 / AC-11 · RN-02, RN-03, RN-05, RN-07 | RED: 14 pruebas nuevas del núcleo fallaron por métodos/excepciones/puertos de confirmación aún inexistentes. GREEN: 36 pruebas unitarias y de aplicación aprobadas (incluidas las 14 nuevas). Cuatro pruebas HTTP nuevas escritas; ejecución pendiente. |
+| T-06.02 · FR-12 / AC-12 · RN-03, RN-04 | Implementación: bloqueo de pedido y productos, validación previa, sesión compartida, commit único y rollback explícito. Prueba de fallo inducido después de escribir stock y estado preparada; ejecución en PostgreSQL pendiente. |
+| T-06.03 · AC-09, AC-11, AC-12 | Tres pruebas de integración añadidas para mismo pedido, competencia por stock y edición simultánea. Resultados pendientes de ejecución en Docker. |
+
+Comandos ejecutados en el entorno de asistencia (sin Docker ni PostgreSQL):
+
+```text
+python -m pytest -q --tb=no tests/unit/test_confirmation_domain.py tests/application/test_confirm_order.py
+14 failed (RED, funcionalidad ausente)
+python -m pytest -q tests/unit tests/application
+36 passed (GREEN)
+python -m compileall -q app tests
+sin errores de compilación
+```
+
+No se afirma que la suite HTTP o PostgreSQL haya pasado. El equipo debe ejecutar el comando completo de Compose y anotar el resultado observado, comprobar migraciones, persistencia y secretos, y marcar las tareas de etapas 6–8 que realmente haya verificado. No se requieren cambios del esquema para la confirmación.
+
+## Auditoría y mejora del catálogo — 16 de diciembre de 2026
+
+- T-06.04: RED observado: `python -m pytest -q tests/application/test_create_product.py` devolvió 1 fallo y 1 éxito. La prueba de conflicto falló porque el caso de uso ignoraba el resultado del repositorio. GREEN observado: `python -m pytest -q tests/unit tests/application` devolvió 37 passed. `python -m compileall -q app alembic tests scripts` terminó sin errores.
+- Se añadió 0005 con clave normalizada generada y restricción UNIQUE; respuesta HTTP 409 y pruebas de variantes, concurrencia y longitud. Los nombres de los productos de prueba anteriores ahora son únicos entre casos.
+- T-07.02: se añadió una prueba de persistencia de pedido confirmado tras reiniciar la aplicación y un healthcheck de OpenAPI en Compose. `scripts/verify_live.py` comprueba el flujo HTTP real y permite comprobar persistencia tras un reinicio de contenedores.
+- Pendiente: ejecutar suite completa con PostgreSQL, alembic current/check, prueba funcional y persistencia según VERIFICACION.md. No se ejecutó Docker ni se verificó GitHub en esta revisión. No se simulan resultados ni commits.
+
+## Verificación integral en la laptop de Daniela — 16 de diciembre de 2026
+
+Resultados de las ejecuciones reales compartidas por Daniela Silva después de validar el ZIP final, con Docker Desktop y PostgreSQL 17:
+
+- Suite completa: `114 passed, 1 warning in 9.01s`. Sin fallos. La advertencia es de deprecación de Starlette TestClient/HTTPX; no impidió las pruebas.
+- Compose: API y PostgreSQL en estado `healthy`; la API escucha en 127.0.0.1:8000.
+- Alembic: `0005 (head)` y `No new upgrade operations detected.`
+- Script HTTP: `PRUEBA FUNCIONAL APROBADA`. Se comprobaron autenticación, registro, permisos, tres rechazos de duplicados, las ocho reglas RN y las respuestas de error previstas.
+- Persistencia: después de `down` sin `-v` y `up -d --wait`, el script devolvió `VERIFICACION DE PERSISTENCIA APROBADA`, con el pedido confirmado y stock 7.
+
+Comandos reproducibles (PowerShell, desde la raíz):
+
+```powershell
+docker compose -p orders-stock-final-test -f compose.test.yml run --build --rm tests
+docker compose -p orders-stock-final ps
+docker compose -p orders-stock-final exec -T api alembic current
+docker compose -p orders-stock-final exec -T api alembic check
+Get-Content -Raw .\scripts\verify_live.py | docker compose -p orders-stock-final exec -T api python -
+docker compose -p orders-stock-final down
+docker compose -p orders-stock-final up -d --wait
+Get-Content -Raw .\scripts\verify_live.py | docker compose -p orders-stock-final exec -T api python - --check PRODUCT_UUID ORDER_UUID
+```
+
+En la última línea se sustituyen los marcadores por los UUID que imprime el script. Las pruebas de integración de confirmación, rollback, concurrencia, catálogo y persistencia quedan aprobadas dentro de la regresión de 114 casos. No se atribuye al historial Git un ciclo RED/GREEN que no se haya realizado en él: los RED previos se observaron en el entorno de asistencia, y la regresión final en la laptop. Quedan pendientes la revisión del historial por secretos, la publicación, la comprobación de acceso docente y la preparación de la defensa.

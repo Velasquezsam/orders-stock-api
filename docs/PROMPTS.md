@@ -195,3 +195,36 @@ Se completaron T-04.01 y T-04.02 con tres rutas autenticadas y la revisión 0003
 > Al finalizar, presenta un informe de implementación y verificación.
 
 Se completaron T-05.01 a T-05.04. Se verificaron las cuatro rutas, el aislamiento por propietario, las cantidades concurrentes, el precio original, la suma decimal y la migración 0004 en Docker aislado. Ver [evidencia](../specs/tasks.md) y [estado](../memory.md).
+
+
+## P-008 — Revisión del proyecto y continuación de etapas 6–8
+
+16 de diciembre de 2026 · ChatGPT · Revisión de ZIP de main y enunciado PDF; no se utilizó OpenCode en esta interacción.
+
+Prompt real (extracto, sin la URL del repositorio):
+
+> ayudame a ver q falta para yo terminar de hacer el proyecto. considera q tengo q hacer comits y mi profe evaluara eso. necesito q tu programes todo y yo solo copiar y pegar
+
+Se adjuntaron la instantánea del repositorio y las instrucciones del profesor. El agente contrastó el enunciado con el código, identificó la falta de confirmación y README vacío, y preparó cambios separados por hito: pruebas RED, implementación GREEN, pruebas de concurrencia, README y seguimiento. Se mantuvieron las decisiones de `specs/spec.md`, `specs/plan.md` y `AGENTS.md`. No se modificó el repositorio remoto: la consulta de GitHub devolvió 404.
+
+Evidencia disponible: 14 pruebas nuevas fallaron antes de la implementación; 36 pruebas del núcleo pasaron después. Las pruebas de integración de confirmación y concurrencia se escribieron pero no se ejecutaron en PostgreSQL en el entorno de asistencia. La revisión del equipo, ejecución en Docker, demostración y commits deben registrarse únicamente cuando sucedan. Ver [tasks.md](../specs/tasks.md).
+
+## P-009 — Auditoría de requisitos y catálogo sin duplicados
+
+16 de diciembre de 2026 · ChatGPT, no OpenCode.
+
+Prompts reales:
+
+> cree 3 veces la prueba de teclado mecanico. eso no deberia revisarse para q no pase?
+
+> revisa primero q el .zip cumpla con todo lo del proyecto. analiza q cumpla con lo de la entrega y cuando arregles lo q falta pasame el .zip para probar todo
+
+La revisión contrastó el ZIP integrado con el enunciado y detectó la mejora de unicidad de nombres. Se preparó FR-14 / AC-14, migración 0005, pruebas de duplicados y persistencia, healthcheck y guía de validación. Se observó RED en la nueva prueba de aplicación (1 fallo), seguido de GREEN de 37 pruebas del núcleo. Docker y PostgreSQL no disponibles en el entorno de asistencia. El equipo debe comprobar la integración, revisar los cambios y registrar la evidencia real. No se modificó GitHub.
+
+## P-010 — Validación en Docker y cierre de evidencias
+
+16 de diciembre de 2026 · ChatGPT. Prompt real:
+
+> okey ya abrio dime exactp q hacer para probar y q te envio para q verifiques si funiona todo o no
+
+El agente indicó los comandos de regresión, salud, Alembic, prueba HTTP y persistencia. Daniela los ejecutó en su laptop y compartió las salidas: 114 pruebas aprobadas, una advertencia, dos contenedores saludables, 0005 sin diferencias, prueba funcional aprobada y persistencia aprobada tras recrear los contenedores. Se conciliaron los artefactos de seguimiento con estas evidencias. La revisión del historial y la publicación siguen pendientes.
