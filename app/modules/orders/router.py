@@ -14,17 +14,20 @@ from app.modules.orders.application.services import (
     OrderNotFound,
     ProductNotFound,
     add_item,
+    confirm_order,
     create_order,
     get_order,
     list_orders,
 )
 from app.modules.orders.domain.entities import (
+    EmptyOrder,
     InvalidQuantity,
     Order,
     OrderClosed,
     OrderStatus,
 )
 from app.modules.products.adapters.outbound.persistence import SqlProductRepository
+from app.modules.products.domain.entities import InsufficientStock
 from app.modules.users.domain.entities import Role, User
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -116,4 +119,39 @@ def add_product(
     except InvalidQuantity:
         raise HTTPException(422, "Invalid quantity") from None
     session.commit()
+    return order
+
+
+@router.post("/{id}/confirm", response_model=OrderResponse)
+def confirm(
+    order_id: UUID = Path(alias="id"),
+    actor: User = Depends(require_role(Role.CUSTOMER)),
+    session: Session = Depends(get_session),
+) -> Order:
+    try:
+        order = confirm_order(
+            SqlOrderRepository(session), SqlProductRepository(session), actor, order_id
+        )
+        session.commit()
+    except OrderForbidden:
+        session.rollback()
+        raise HTTPException(403, "Insufficient permissions") from None
+    except OrderNotFound:
+        session.rollback()
+        raise HTTPException(404, "Order not found") from None
+    except ProductNotFound:
+        session.rollback()
+        raise HTTPException(404, "Product not found") from None
+    except EmptyOrder:
+        session.rollback()
+        raise HTTPException(409, "Order is empty") from None
+    except OrderClosed:
+        session.rollback()
+        raise HTTPException(409, "Order already confirmed") from None
+    except InsufficientStock:
+        session.rollback()
+        raise HTTPException(409, "Insufficient stock") from None
+    except Exception:
+        session.rollback()
+        raise
     return order

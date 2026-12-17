@@ -1,9 +1,13 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from uuid import UUID, uuid4
 
 
 class InvalidProduct(ValueError):
+    pass
+
+
+class InsufficientStock(Exception):
     pass
 
 
@@ -27,3 +31,10 @@ class Product:
             or self.price.as_tuple().exponent < -2
         ):
             raise InvalidProduct("Price must be positive with at most two decimals")
+
+    def deduct_stock(self, quantity: int) -> "Product":
+        if type(quantity) is not int or quantity <= 0:
+            raise InvalidProduct("Quantity must be a positive integer")
+        if quantity > self.stock:
+            raise InsufficientStock
+        return replace(self, stock=self.stock - quantity)

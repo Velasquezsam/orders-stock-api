@@ -1,7 +1,7 @@
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint
+from sqlalchemy import CheckConstraint, update
 from sqlmodel import Field, Session, SQLModel, select
 
 from app.modules.products.domain.entities import Product
@@ -39,3 +39,20 @@ class SqlProductRepository:
     def by_id(self, product_id: UUID) -> Product | None:
         row = self.session.get(ProductRow, product_id)
         return self._to_product(row) if row is not None else None
+
+    def for_update(self, product_id: UUID) -> Product | None:
+        statement = (
+            select(ProductRow)
+            .where(ProductRow.id == product_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        row = self.session.exec(statement).one_or_none()
+        return self._to_product(row) if row is not None else None
+
+    def save_stock(self, product: Product) -> None:
+        self.session.execute(
+            update(ProductRow)
+            .where(ProductRow.id == product.id)
+            .values(stock=product.stock)
+        )
