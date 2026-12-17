@@ -14,7 +14,7 @@ from app.modules.products.application.services import (
     get_product,
     list_products,
 )
-from app.modules.products.domain.entities import InvalidProduct, Product
+from app.modules.products.domain.entities import DuplicateProduct, InvalidProduct, Product
 from app.modules.users.domain.entities import Role, User
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -22,7 +22,7 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 class ProductCreate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    name: str
+    name: str = Field(max_length=200)
     description: str | None = None
     price: Decimal = Field(gt=0, max_digits=18, decimal_places=2)
     stock: int = Field(strict=True, ge=0, le=2_147_483_647)
@@ -50,6 +50,9 @@ def create(
         product = create_product(
             SqlProductRepository(session), actor, Product(**data.model_dump())
         )
+    except DuplicateProduct as error:
+        session.rollback()
+        raise HTTPException(409, str(error)) from None
     except InvalidProduct as error:
         raise HTTPException(422, str(error)) from None
     except ProductCreationForbidden:

@@ -105,7 +105,7 @@ def test_read_errors(client, owner):
 
 def product(client, admin, price="10.25", stock=1):
     response = client.post(
-        "/products", headers=admin, json={"name": "Item", "price": price, "stock": stock}
+        "/products", headers=admin, json={"name": f"Item {uuid4()}", "price": price, "stock": stock}
     )
     assert response.status_code == 201
     return response.json()["id"]
@@ -349,3 +349,16 @@ def test_add_during_confirmation(client, owner, admin, order):
     assert saved['items'][0]['quantity'] == quantity
     assert Decimal(saved['total']) == Decimal('10.25') * quantity
     assert stock_of(client, owner, pid) == 5 - quantity
+
+
+def test_confirmed_order_survives_app_restart(client, admin, owner, order):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    pid = product(client, admin, stock=5)
+    assert add(client, owner, order, pid, 2).status_code == 200
+    saved = confirm(client, owner, order)
+    assert saved.status_code == 200
+    with TestClient(app) as restarted:
+        assert restarted.get(f"/orders/{order['id']}", headers=owner).json() == saved.json()
+        assert stock_of(restarted, owner, pid) == 3

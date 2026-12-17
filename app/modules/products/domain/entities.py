@@ -7,6 +7,10 @@ class InvalidProduct(ValueError):
     pass
 
 
+class DuplicateProduct(ValueError):
+    pass
+
+
 class InsufficientStock(Exception):
     pass
 
@@ -22,6 +26,9 @@ class Product:
     def __post_init__(self) -> None:
         if not self.name.strip():
             raise InvalidProduct("Name is required")
+        if len(self.name.strip()) > 200:
+            raise InvalidProduct("Name must have at most 200 characters")
+        object.__setattr__(self, "name", self.name.strip())
         if type(self.stock) is not int or self.stock < 0:
             raise InvalidProduct("Stock must be a non-negative integer")
         if (
