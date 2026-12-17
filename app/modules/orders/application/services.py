@@ -60,3 +60,29 @@ def add_item(
     item = order.add_item(product.id, quantity, product.price)
     orders.save_item(order, item)
     return order
+
+
+def confirm_order(
+    orders: OrderRepository,
+    products: ProductRepository,
+    actor: User,
+    order_id: UUID,
+) -> Order:
+    if actor.role != Role.CUSTOMER:
+        raise OrderForbidden
+    order = _accessible(orders.for_update(order_id), actor)
+    order.ensure_confirmable()
+
+    # Lock products in a stable order and validate all stock before any write.
+    updated_products = []
+    for item in sorted(order.items, key=lambda line: line.product_id):
+        product = products.for_update(item.product_id)
+        if product is None:
+            raise ProductNotFound
+        updated_products.append(product.deduct_stock(item.quantity))
+
+    for product in updated_products:
+        products.save_stock(product)
+    order.confirm()
+    orders.save_status(order)
+    return order

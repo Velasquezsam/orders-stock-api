@@ -99,3 +99,10 @@ class SqlOrderRepository:
         self.session.execute(
             update(OrderRow).where(OrderRow.id == order.id).values(total=order.total)
         )
+
+    def save_status(self, order: Order) -> None:
+        self.session.execute(
+            update(OrderRow)
+            .where(OrderRow.id == order.id)
+            .values(status=order.status.value, total=order.total)
+        )

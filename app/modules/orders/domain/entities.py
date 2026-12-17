@@ -14,6 +14,10 @@ class OrderClosed(Exception):
     pass
 
 
+class EmptyOrder(Exception):
+    pass
+
+
 class InvalidQuantity(ValueError):
     pass
 
@@ -67,3 +71,13 @@ class Order:
         self.items.append(item)
         self.items.sort(key=lambda line: line.id)
         return item
+
+    def ensure_confirmable(self) -> None:
+        if self.status != OrderStatus.PENDING:
+            raise OrderClosed
+        if not self.items:
+            raise EmptyOrder
+
+    def confirm(self) -> None:
+        self.ensure_confirmable()
+        self.status = OrderStatus.CONFIRMED

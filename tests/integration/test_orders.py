@@ -105,7 +105,7 @@ def test_read_errors(client, owner):
 
 def product(client, admin, price="10.25", stock=1):
     response = client.post(
-        "/products", headers=admin, json={"name": "Item", "price": price, "stock": stock}
+        "/products", headers=admin, json={"name": f"Item {uuid4()}", "price": price, "stock": stock}
     )
     assert response.status_code == 201
     return response.json()["id"]
@@ -213,3 +213,152 @@ def test_item_input_and_overflow(client, owner, order, admin):
     before = add(client, owner, order, pid, 1).json()
     assert add(client, owner, order, pid, 2_147_483_647).status_code == 422
     assert client.get(f"/orders/{order['id']}", headers=owner).json() == before
+
+
+def confirm(client, headers, order):
+    return client.post(f"/orders/{order['id']}/confirm", headers=headers)
+
+
+def stock_of(client, headers, pid):
+    return client.get(f'/products/{pid}', headers=headers).json()['stock']
+
+
+def test_confirm_empty(client, owner, order):
+    assert confirm(client, owner, order).status_code == 409
+    assert client.get(f"/orders/{order['id']}", headers=owner).json() == order
+
+
+def test_confirm_permissions(client, owner, admin, order):
+    _, other = register(client)
+    for headers, status in [({}, 401), (other, 403), (admin, 403)]:
+        assert confirm(client, headers, order).status_code == status
+    assert confirm(client, owner, {'id': str(uuid4())}).status_code == 404
+    assert confirm(client, owner, {'id': 'invalid'}).status_code == 422
+
+
+def test_insufficient_stock(client, owner, admin, order):
+    first = product(client, admin, stock=10)
+    second = product(client, admin, stock=1)
+    assert add(client, owner, order, first, 2).status_code == 200
+    before = add(client, owner, order, second, 2).json()
+    assert confirm(client, owner, order).status_code == 409
+    assert stock_of(client, owner, first) == 10
+    assert stock_of(client, owner, second) == 1
+    assert client.get(f"/orders/{order['id']}", headers=owner).json() == before
+
+
+def test_confirm_order(client, owner, admin, order):
+    first = product(client, admin, stock=5)
+    second = product(client, admin, price='0.10', stock=3)
+    assert add(client, owner, order, first, 2).status_code == 200
+    assert add(client, owner, order, second, 3).status_code == 200
+    response = confirm(client, owner, order)
+    assert response.status_code == 200, response.status_code
+    saved = response.json()
+    assert saved['status'] == 'CONFIRMED'
+    assert saved['total'] == '20.80'
+    assert stock_of(client, owner, first) == 3
+    assert stock_of(client, owner, second) == 0
+    assert client.get(f"/orders/{order['id']}", headers=admin).json() == saved
+    assert confirm(client, owner, order).status_code == 409
+    assert add(client, owner, order, first, 1).status_code == 409
+    assert stock_of(client, owner, first) == 3
+    assert stock_of(client, owner, second) == 0
+
+
+def test_atomic_confirmation(client, owner, admin, order, monkeypatch):
+    from app.modules.orders.adapters.outbound.persistence import SqlOrderRepository
+
+    first = product(client, admin, stock=5)
+    second = product(client, admin, stock=7)
+    assert add(client, owner, order, first, 2).status_code == 200
+    before = add(client, owner, order, second, 3).json()
+    original = SqlOrderRepository.save_status
+
+    def fail_after_writes(self, confirmed_order):
+        original(self, confirmed_order)
+        # Both stock updates and the order update have been sent to PostgreSQL.
+        raise RuntimeError('Injected failure before commit')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(SqlOrderRepository, 'save_status', fail_after_writes)
+        with pytest.raises(RuntimeError, match='Injected failure'):
+            confirm(client, owner, order)
+    assert stock_of(client, owner, first) == 5
+    assert stock_of(client, owner, second) == 7
+    assert client.get(f"/orders/{order['id']}", headers=owner).json() == before
+    assert confirm(client, owner, order).status_code == 200
+    assert stock_of(client, owner, first) == 3
+    assert stock_of(client, owner, second) == 4
+
+
+def parallel_requests(first, second):
+    ready = Barrier(2)
+
+    def run(request):
+        ready.wait(timeout=10)
+        return request().status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a = pool.submit(run, first)
+        b = pool.submit(run, second)
+        return a.result(timeout=30), b.result(timeout=30)
+
+
+def test_concurrent_confirmation(client, owner, admin, order):
+    pid = product(client, admin, stock=5)
+    assert add(client, owner, order, pid, 2).status_code == 200
+    statuses = parallel_requests(
+        lambda: confirm(client, owner, order),
+        lambda: confirm(client, owner, order),
+    )
+    assert sorted(statuses) == [200, 409]
+    assert stock_of(client, owner, pid) == 3
+    assert client.get(f"/orders/{order['id']}", headers=owner).json()['status'] == 'CONFIRMED'
+
+
+def test_competing_orders(client, owner, admin, order):
+    _, other = register(client)
+    second = client.post('/orders', headers=other).json()
+    pid = product(client, admin, stock=1)
+    assert add(client, owner, order, pid, 1).status_code == 200
+    assert add(client, other, second, pid, 1).status_code == 200
+    statuses = parallel_requests(
+        lambda: confirm(client, owner, order),
+        lambda: confirm(client, other, second),
+    )
+    assert sorted(statuses) == [200, 409]
+    assert stock_of(client, owner, pid) == 0
+    for candidate, headers, status in zip([order, second], [owner, other], statuses):
+        saved = client.get(f"/orders/{candidate['id']}", headers=headers).json()
+        assert saved['status'] == ('CONFIRMED' if status == 200 else 'PENDING')
+
+
+def test_add_during_confirmation(client, owner, admin, order):
+    pid = product(client, admin, stock=5)
+    assert add(client, owner, order, pid, 1).status_code == 200
+    confirm_status, add_status = parallel_requests(
+        lambda: confirm(client, owner, order),
+        lambda: add(client, owner, order, pid, 2),
+    )
+    assert confirm_status == 200
+    assert add_status in (200, 409)
+    quantity = 3 if add_status == 200 else 1
+    saved = client.get(f"/orders/{order['id']}", headers=owner).json()
+    assert saved['status'] == 'CONFIRMED'
+    assert saved['items'][0]['quantity'] == quantity
+    assert Decimal(saved['total']) == Decimal('10.25') * quantity
+    assert stock_of(client, owner, pid) == 5 - quantity
+
+
+def test_confirmed_order_survives_app_restart(client, admin, owner, order):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    pid = product(client, admin, stock=5)
+    assert add(client, owner, order, pid, 2).status_code == 200
+    saved = confirm(client, owner, order)
+    assert saved.status_code == 200
+    with TestClient(app) as restarted:
+        assert restarted.get(f"/orders/{order['id']}", headers=owner).json() == saved.json()
+        assert stock_of(restarted, owner, pid) == 3

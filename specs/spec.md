@@ -1,6 +1,6 @@
 # Especificación técnica — API de gestión de pedidos y stock
 
-Diseño aprobado el 13 de diciembre de 2026. Implementación y pruebas pendientes. Fuente local del curso, `proyecto_final.md`, secciones 1–27. Los identificadores FR y AC son internos. RN-01 a RN-08 conservan la numeración del profesor.
+Diseño aprobado el 13 de diciembre de 2026. Implementación de las funcionalidades principales preparada; evidencias y pendientes en tasks.md. Fuente local del curso, `proyecto_final.md`, secciones 1–27. Los identificadores FR y AC son internos. RN-01 a RN-08 conservan la numeración del profesor.
 
 ## 1. Alcance y actores
 
@@ -15,6 +15,7 @@ El enunciado exige un backend REST con FastAPI, PostgreSQL, OAuth2 y JWT, Docker
 - Precio positivo con dos decimales, stock inicial entero no negativo y cantidades enteras positivas. La aritmética usa `Decimal` y la persistencia usa `NUMERIC`.
 - El pedido nace vacío en PENDING. Solo admite agregar elementos y confirmar en ese estado. CONFIRMED es definitivo.
 - Agregar no reserva ni descuenta existencias. Se guarda el precio unitario al incorporar el producto por primera vez. Repetirlo acumula cantidad sin cambiar ese precio. El servidor recalcula el total.
+- Mejora de catálogo propuesta el 16 de diciembre: nombre único sin distinguir mayúsculas/minúsculas ni espacios exteriores; máximo 200 caracteres. Los acentos y espacios interiores distinguen nombres. No es una RN obligatoria del profesor.
 - No hay edición manual de inventario ni otras operaciones CRUD fuera del contrato.
 
 ## 3. Modelo de datos
@@ -22,7 +23,7 @@ El enunciado exige un backend REST con FastAPI, PostgreSQL, OAuth2 y JWT, Docker
 | Entidad | Campos | Restricciones |
 |---|---|---|
 | User | id UUID, email, password_hash, role | email UNIQUE; ADMIN/CUSTOMER |
-| Product | id UUID, name, description opcional, price, stock | price > 0, stock >= 0 |
+| Product | id UUID, name, description opcional, price, stock | price > 0, stock >= 0; name_key generado y UNIQUE (migración 0005) |
 | Order | id UUID, customer_id UUID, created_at, status, total | FK users; PENDING/CONFIRMED; total >= 0 |
 | OrderItem | id UUID, order_id UUID, product_id UUID, quantity, unit_price | FK orders/products; quantity > 0; UNIQUE(order_id, product_id) |
 
@@ -34,7 +35,7 @@ Relaciones: User 1:N Order; Order 1:N OrderItem; Product 1:N OrderItem. OrderIte
 |---|---|---|---|
 | POST /auth/register | Público | 201 | 409 email duplicado, 422 datos inválidos |
 | POST /auth/token | Público | 200 | 401 credenciales inválidas, 422 formulario inválido |
-| POST /products | ADMIN | 201 | 401, 403, 422 |
+| POST /products | ADMIN | 201 | 401, 403, 409 nombre duplicado, 422 |
 | GET /products | ADMIN/CUSTOMER | 200 | 401 |
 | GET /products/{id} | ADMIN/CUSTOMER | 200 | 401, 404, 422 |
 | POST /orders | CUSTOMER | 201 | 401, 403 |
@@ -53,7 +54,7 @@ Cada fila describe un resultado observable. Las pruebas indicadas son previstas.
 
 | FR | Criterio de aceptación (AC) | Prueba planificada |
 |---|---|---|
-| FR-01 Registro | AC-01: registro válido crea CUSTOMER y devuelve 201; contraseña hasheada; email duplicado 409; rol ADMIN explícito devuelve 422 | test_register_customer, test_register_duplicate, test_register_rejects_role |
+| FR-01 Registro | AC-01: registro válido crea CUSTOMER y devuelve 201; contraseña hasheada; email duplicado 409; rol ADMIN explícito devuelve 422 | test_register_customer, test_register_duplicate, test_register_rejects_invalid_input |
 | FR-02 ADMIN inicial | AC-02: con variables válidas y sin usuario inicial se crea ADMIN; al reiniciar no se duplica ni se sobrescribe su contraseña; conflicto con email CUSTOMER falla sin promoverlo | test_bootstrap_admin_idempotent, test_bootstrap_admin_conflict |
 | FR-03 Autenticación | AC-03: credenciales válidas generan JWT; incorrectas 401; token ausente, alterado o vencido 401, igual que un usuario inexistente | test_login, test_invalid_login, test_invalid_token |
 | FR-04 Permisos | AC-04: ADMIN crea productos; CUSTOMER recibe 403; ADMIN recibe 403 al crear, agregar o confirmar pedidos | test_role_permissions |
@@ -61,11 +62,12 @@ Cada fila describe un resultado observable. Las pruebas indicadas son previstas.
 | FR-06 Catálogo | AC-06: ambos perfiles pueden listar productos y conocer stock | test_list_products |
 | FR-07 Detalle | AC-07: UUID existente devuelve producto; inexistente 404 | test_get_product |
 | FR-08 Pedido | AC-08: CUSTOMER crea pedido propio PENDING, vacío y total 0; 201 | test_create_order |
-| FR-09 Agregar | AC-09: propietario añade producto existente con cantidad positiva; cantidad <= 0 rechazada, pedido confirmado 409; repetir acumula cantidad y conserva precio, total recalculado sin descontar stock | test_add_item, test_invalid_quantity, test_add_to_confirmed, test_repeat_product |
-| FR-10 Consultas | AC-10: ADMIN lista todos; CUSTOMER lista propios y recibe 403 al consultar, agregar o confirmar en pedidos ajenos | test_list_orders_by_role, test_forbidden_order |
-| FR-11 Confirmación | AC-11: pedido vacío, confirmado o sin stock devuelve 409; pedido válido cambia a CONFIRMED | test_confirm_empty, test_confirm_twice, test_insufficient_stock, test_confirm_order |
-| FR-12 Inventario | AC-12: confirmación descuenta todos los productos en una transacción; si alguno falla no hay cambios parciales; concurrencia no genera stock negativo ni doble descuento | test_stock_reduction, test_atomic_confirmation, test_concurrent_confirmation, test_competing_orders, test_add_during_confirmation |
-| FR-13 Total | AC-13: total es suma exacta de quantity * unit_price para todos los elementos | test_order_total |
+| FR-09 Agregar | AC-09: propietario añade producto existente con cantidad positiva; cantidad <= 0 rechazada, pedido confirmado 409; repetir acumula cantidad y conserva precio, total recalculado sin descontar stock | test_repeat_product, test_invalid_quantity, test_add_to_confirmed |
+| FR-10 Consultas | AC-10: ADMIN lista todos; CUSTOMER lista propios y recibe 403 al consultar, agregar o confirmar en pedidos ajenos | test_list_by_role, test_cannot_read_foreign_order, test_item_permissions, test_confirm_permissions |
+| FR-11 Confirmación | AC-11: pedido vacío, confirmado o sin stock devuelve 409; pedido válido cambia a CONFIRMED | test_confirm_empty, test_insufficient_stock, test_confirm_order |
+| FR-12 Inventario | AC-12: confirmación descuenta todos los productos en una transacción; si alguno falla no hay cambios parciales; concurrencia no genera stock negativo ni doble descuento | test_confirm_order, test_atomic_confirmation, test_concurrent_confirmation, test_competing_orders, test_add_during_confirmation |
+| FR-13 Total | AC-13: total es suma exacta de quantity * unit_price para todos los elementos | test_persisted_total |
+| FR-14 (adicional) Catálogo sin duplicados | AC-14: repetir nombre exacto, con mayúsculas o espacios exteriores devuelve 409; dos altas concurrentes producen 201 y 409 | test_duplicate_product_rejected_by_use_case, test_duplicate_product_name, test_concurrent_duplicate_product |
 
 ## 6. Reglas de negocio originales y ubicación
 
