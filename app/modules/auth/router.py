@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr
 from sqlmodel import Session
 
 from app.core.database import get_session
+from app.core.http_errors import error_responses
 from app.modules.auth.adapters.outbound.tokens import JwtTokens
 from app.modules.auth.application.services import login
 from app.modules.auth.dependencies import unauthorized
@@ -29,7 +30,10 @@ class PublicUser(BaseModel):
     role: Role
 
 
-@router.post("/register", status_code=201)
+@router.post(
+    "/register", status_code=201,
+    responses=error_responses({409: "Email already registered", 422: "Invalid request"}),
+)
 def register(data: Registration, session: Session = Depends(get_session)) -> PublicUser:
     try:
         user = register_customer(
@@ -47,7 +51,10 @@ class AccessToken(BaseModel):
     token_type: str = "bearer"
 
 
-@router.post("/token")
+@router.post(
+    "/token",
+    responses=error_responses({401: "Invalid credentials", 422: "Invalid request"}),
+)
 def token(
     form: OAuth2PasswordRequestForm = Depends(),
     session: Session = Depends(get_session),
